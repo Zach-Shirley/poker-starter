@@ -2,7 +2,7 @@
 
 A clean, playable No-Limit Texas Hold'em web app for 2 to 6 seats, against bots or with friends passing one screen. It is also the base that every Foundry poker variant is copied from, so the deck, the hand ranking, the payouts, extra end-of-hand phases and the bots each plug in from one place.
 
-**Play:** __LIVE_URL__
+**Play:** https://poker-starter.vercel.app
 
 **Status:** Finished as a starter (December 2026). Plain Hold'em is fully playable, installs as an app and plays offline. Three variants are being built from it next: Joker Hold'em, Communist Poker and Split or Steal. Desktop browser is the target; phones work but aren't polished.
 
