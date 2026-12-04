@@ -72,7 +72,7 @@ npm run build      # dist/, or: $env:BASE_PATH='/play/poker-starter/'; npm run b
   - Bots: 1,500 bot-vs-bot hands with legal moves only, plus equity reference values.
   - Variant hooks: a 53-card joker deck, five of a kind beating a royal flush, a board joker playing differently for each player, the chip-leader tax (whole pot, side pot only, carry into the next hand), all four split-or-steal outcomes including a stack shorter than the pot, a hook that breaks chip conservation being rejected, and 600 bot hands with every hook on at once.
   - Host: a full vs-bots game to the end with chips conserved, hot-seat play never showing a human someone else's cards, and a decision phase run by bots and a human.
-- **Browser play-tests** (an AI agent driving the live site): several full hands against bots, including an all-in that made a side pot, checked against the hand log. See the release notes in the commit history.
+- **Browser play-test** (a Sonnet agent driving the live site in headless Chromium, 2026-12-03): 45 full hands against 5 bots over 3 games with the table total checked after every hand; an all-in that made a main pot (2,398) and a side pot (86), with the arithmetic checked against the hand log; hot-seat pass screens hiding every hand (18 over 2 hands); offline reload after the service worker installed. No console errors.
 - **Checked by hand:** the Arcade-style build under `/play/poker-starter/` (asset paths, manifest and worker scope).
 - **Not tested:** real phones and tablets, iOS install, screen readers, and real people playing hot-seat.
 

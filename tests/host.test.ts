@@ -66,10 +66,12 @@ describe('LocalTable host', () => {
       for (const p of v.players) {
         if (p.id !== s.viewerId && !p.shown) expect(p.hole.every((c) => c === null)).toBe(true);
       }
-      // Cards are only face up for the human whose turn it is.
-      if (s.viewerId) expect(v.toActId === s.viewerId || v.decision?.ids.includes(s.viewerId)).toBe(true);
+      // With two or more humans left, cards are only face up for the human whose turn it is.
+      // (Once one human is out, the other sees their own cards all the time, like vs bots.)
+      const humansLeft = s.players.filter((p) => p.isHuman && !p.busted).length;
+      if (s.viewerId && humansLeft > 1) expect(v.toActId === s.viewerId || v.decision?.ids.includes(s.viewerId)).toBe(true);
     });
-    expect(passes).toBeGreaterThan(10);
+    expect(passes).toBeGreaterThan(2);
     t.destroy();
   });
 

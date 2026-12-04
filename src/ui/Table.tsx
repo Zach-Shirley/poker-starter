@@ -188,9 +188,9 @@ function WinnerBanner({ snap, bestByPlayer }: { snap: Snapshot; bestByPlayer: Ma
               {split ? (
                 <>Split: {r.winners.map(name).join(' & ')} ({r.winners.map((id) => chips(r.shares[id])).join(' / ')})</>
               ) : (
-                <><b>{name(r.winners[0])}</b> wins {chips(r.shares[r.winners[0]])}</>
+                <><b>{name(r.winners[0])}</b> {name(r.winners[0]) === 'You' ? 'win' : 'wins'} {chips(r.shares[r.winners[0]])}</>
               )}
-              {r.description ? <> with <b>{r.description}</b></> : !notes.length && <span className="muted"> · everyone else folded</span>}
+              {r.description ? <> with <b>{r.description.split(' (')[0]}</b></> : !notes.length && <span className="muted"> · everyone else folded</span>}
             </span>
             {best && (
               <span className="wb-cards">
