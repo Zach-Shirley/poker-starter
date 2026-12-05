@@ -481,3 +481,50 @@ h1 { font-weight: 700; }
   .seat-row .seg, .seat-row .seat-hint { grid-column: 2 / -1; }
   .dp-options { flex-direction: column; }
 }
+
+/* Phones: compact seats and cards so six seats, the board and the controls fit. */
+@media (max-width: 600px) {
+  .topbar { padding: 8px 10px; }
+  .brand { font-size: 14px; }
+  .icon-btn { padding: 6px 9px; font-size: 12px; }
+  .play { padding: 6px 8px 10px; }
+  .table-wrap { margin: 34px 4px 40px; min-height: 470px; }
+  .rail { padding: 8px; border-radius: 46% / 40%; }
+  .felt { border-radius: 46% / 40%; gap: 8px; }
+  .board { gap: 3px; }
+  .card.lg, .card-slot { width: 40px; height: 56px; }
+  .card.lg .c-rank { font-size: 16px; }
+  .card.lg .c-suit { top: 19px; font-size: 12px; }
+  .card.lg .c-pip { font-size: 22px; }
+  .card.md { width: 30px; height: 42px; border-radius: 6px; }
+  .card.md .c-rank { top: 2px; left: 3px; font-size: 13px; }
+  .card.md .c-suit { display: none; }
+  .card.md .c-pip { right: 3px; bottom: 2px; font-size: 15px; }
+  .seat .hole { height: 42px; margin-bottom: -10px; }
+  .seat.hero .hole { height: 56px; }
+  .plate { min-width: 74px; max-width: 96px; padding: 4px 6px; border-radius: 10px; }
+  .seat.hero .plate { min-width: 96px; }
+  .pname { font-size: 11.5px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+  .pos-badge { display: none; }
+  .pstack { font-size: 12.5px; }
+  .seat-stack { display: none; }
+  .bubble { font-size: 9.5px; padding: 1px 6px; }
+  .chipstack { --chip: 16px; --step: 2.5px; }
+  .chipstack.md { --chip: 20px; --step: 3px; }
+  .chip-label { font-size: 10px; }
+  .dealer-btn { transform: scale(0.8); }
+  .pot { font-size: 12px; padding: 4px 10px; }
+  .pot b { font-size: 13px; }
+  .felt-logo { display: none; }
+  .winner-banner { max-width: 92%; }
+  .wb-row { font-size: 11.5px; padding: 5px 8px; flex-wrap: wrap; justify-content: center; }
+  .wb-cards { display: none; }
+  .action-bar, .status-bar, .decision-panel { padding: 10px; }
+  .ab-buttons .btn { font-size: 14px; padding: 10px 8px; }
+  .side { height: 260px; }
+  .setup-card { padding: 20px 16px; border-radius: 18px; }
+  .setup h1 { font-size: 24px; }
+  .mode-pick { grid-template-columns: 1fr; }
+  .seat-row { grid-template-columns: 22px 64px 1fr; gap: 6px; }
+  .pass-name { font-size: 32px; }
+}
