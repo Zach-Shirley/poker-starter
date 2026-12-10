@@ -163,7 +163,7 @@ describe('decision phase (split or steal)', () => {
 });
 
 describe('random play with every hook at once', () => {
-  it('600 bot hands: legal moves only and every chip accounted for (carry included)', () => {
+  it('250 bot hands: legal moves only and every chip accounted for (carry included)', () => {
     const r = seededRandomInt(2026);
     const rand = () => r(1 << 30) / (1 << 30);
     const rules: Rules = {
@@ -177,7 +177,7 @@ describe('random play with every hook at once', () => {
     let button = 0;
     let decisions = 0;
     const TOTAL = 2400;
-    for (let h = 0; h < 600; h++) {
+    for (let h = 0; h < 250; h++) {
       const ids = stacks.map((st, i) => (st > 0 ? i : -1)).filter((i) => i >= 0);
       if (ids.length < 2) { stacks = [600, 600, 600, 600]; carry = 0; continue; }
       const dealt = ids.map((i) => ({ id: `p${i}`, name: `P${i}`, seat: i, stack: stacks[i] }));

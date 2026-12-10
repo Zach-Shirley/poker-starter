@@ -17,7 +17,9 @@ function geometry(n: number): SeatGeom[] {
     const a = Math.PI / 2 + (i * 2 * Math.PI) / n;
     return {
       x: 50 + 46 * Math.cos(a), y: 50 + 43 * Math.sin(a),
-      bx: 50 + 29 * Math.cos(a), by: 50 + 25 * Math.sin(a),
+      bx: 50 + 29 * Math.cos(a),
+      // The bottom seat has the big cards, so its bet sits further in to stay clear of them.
+      by: 50 + (i === 0 ? 19 : 25) * Math.sin(a),
     };
   });
 }
@@ -80,7 +82,7 @@ export function Table({ snap }: { snap: Snapshot }) {
             <ChipStack amount={view.collectedPot} size="md" label={false} className="pot-chips" key={`pot-${view.street}`} />
           )}
           {(view || snap.carry > 0) && (
-            <div className="pot">
+            <div className={`pot ${complete ? 'pot-done' : ''}`}>
               Pot <b>{chips(potShown)}</b>
               {!complete && view && view.carryIn > 0 && <span className="pot-sub"> (incl. {chips(view.carryIn)} carried)</span>}
               {!view && <span className="pot-sub"> waiting for the next hand</span>}
@@ -106,7 +108,7 @@ export function Table({ snap }: { snap: Snapshot }) {
         return (
           <div key={tp.id}>
             <div
-              className={`seat ${isViewer ? 'hero' : ''} ${p?.folded ? 'folded' : ''} ${toAct || (deciding && !locked) ? 'to-act' : ''} ${won ? 'won' : ''} ${tp.busted ? 'busted' : ''} ${!p && !tp.busted && view ? 'sitting-out' : ''}`}
+              className={`seat ${isViewer ? 'hero' : ''} ${p?.folded ? 'folded' : ''} ${toAct || (deciding && !locked) ? 'to-act' : ''} ${won ? 'won' : ''} ${tp.busted && !p ? 'busted' : ''} ${g.x > 55 ? 'on-right' : ''} ${!p && !tp.busted && view ? 'sitting-out' : ''}`}
               style={{ left: `${g.x}%`, top: `${g.y}%` }}
               data-seat={tp.id}
             >

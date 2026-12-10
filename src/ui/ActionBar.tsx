@@ -50,6 +50,9 @@ export function ActionBar({ view, onAct }: Props) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Overlays (trainer, replayer, settings) own the keyboard while open.
       if (document.querySelector('.modal-back, .pass-screen')) return;
+      // A held key must not act twice, and Enter/Space on a focused button elsewhere is that button's.
+      if (e.repeat && !e.key.startsWith('Arrow')) return;
+      if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLButtonElement && !e.target.closest('.action-bar')) return;
       const k = e.key.toLowerCase();
       if (k === 'f' && la.canFold) onAct({ type: 'fold' });
       else if (k === 'c' || k === 'k' || k === ' ') { e.preventDefault(); callOrCheck(); }

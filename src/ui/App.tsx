@@ -28,8 +28,16 @@ export function App() {
   useEffect(() => () => table?.destroy(), [table]);
 
   if (!table) return <Setup initial={settings} onStart={(s) => start(s)} onResume={() => start(settings, true)} />;
-  return <Game table={table} onQuit={() => { table.destroy(); setTable(null); }} onRestart={(s) => { table.destroy(); start(s); }} />;
+  return <Game key={gameKey(table)} table={table} onQuit={() => { table.destroy(); setTable(null); }} onRestart={(s) => { table.destroy(); start(s); }} />;
 }
+
+/** A fresh key per table, so "Play again" starts the game screen's own state over. */
+const keys = new WeakMap<LocalTable, number>();
+let nextKey = 0;
+const gameKey = (t: LocalTable) => {
+  if (!keys.has(t)) keys.set(t, ++nextKey);
+  return keys.get(t);
+};
 
 function useSnapshot(table: LocalTable): Snapshot {
   return useSyncExternalStore(useCallback((cb) => table.subscribe(cb), [table]), table.getSnapshot);
@@ -38,6 +46,14 @@ function useSnapshot(table: LocalTable): Snapshot {
 function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => void; onRestart: (s: GameSettings) => void }) {
   const snap = useSnapshot(table);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Let everyone see the last hand before the results cover it.
+  const [resultsOpen, setResultsOpen] = useState(false);
+  const over = snap.status === 'game-over';
+  useEffect(() => {
+    if (!over) return;
+    const t = setTimeout(() => setResultsOpen(true), 3500);
+    return () => clearTimeout(t);
+  }, [over]);
   const { view } = snap;
   useSounds(snap);
 
@@ -71,7 +87,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
             ) : deciding && view ? (
               <DecisionPanel view={view} onChoose={(id) => table.choose(id)} />
             ) : (
-              <StatusBar snap={snap} onNext={() => table.nextHand()} onHold={() => table.holdAutoDeal()} />
+              <StatusBar snap={snap} onNext={() => table.nextHand()} onHold={() => table.holdAutoDeal()} onResults={() => setResultsOpen(true)} />
             )}
           </div>
         </div>
@@ -79,13 +95,13 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
       </div>
 
       {passName && snap.passTo && <PassScreen name={passName} onReveal={() => table.reveal(snap.passTo!)} />}
-      {snap.status === 'game-over' && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} />}
+      {over && resultsOpen && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} onClose={() => setResultsOpen(false)} />}
       {settingsOpen && <SettingsModal prefs={snap.prefs} onChange={(p) => table.setPrefs(p)} onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
 
-function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => void; onHold: () => void }) {
+function StatusBar({ snap, onNext, onHold, onResults }: { snap: Snapshot; onNext: () => void; onHold: () => void; onResults: () => void }) {
   const [, tick] = useState(0);
   useEffect(() => {
     if (!snap.autoDealAt) return;
@@ -95,7 +111,7 @@ function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => voi
   useEffect(() => {
     if (snap.status !== 'hand-over') return;
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.modal-back')) return;
+      if (e.repeat || document.querySelector('.modal-back')) return;
       if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'n') { e.preventDefault(); onNext(); }
     };
     window.addEventListener('keydown', onKey);
@@ -105,7 +121,8 @@ function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => voi
   const view = snap.view;
   const name = (id: string | null) => snap.players.find((p) => p.id === id)?.name ?? '';
   let text: string;
-  if (snap.status === 'hand-over') text = 'Hand over.';
+  if (snap.status === 'game-over') text = 'Game over.';
+  else if (snap.status === 'hand-over') text = 'Hand over.';
   else if (snap.thinkingId) text = `${name(snap.thinkingId)} is thinking…`;
   else if (view?.runout) text = 'All-in. Running out the board…';
   else if (view?.toActId) text = `Waiting for ${name(view.toActId)}…`;
@@ -115,6 +132,7 @@ function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => voi
   return (
     <div className={`status-bar ${snap.status === 'hand-over' ? 'win' : ''}`}>
       <span>{text}</span>
+      {snap.status === 'game-over' && <button className="btn primary" onClick={onResults}>See results</button>}
       {snap.status === 'hand-over' && (
         <>
           {secs !== null && <button className="icon-btn" onClick={onHold}>Hold ({secs}s)</button>}
@@ -125,7 +143,7 @@ function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => voi
   );
 }
 
-function GameOver({ snap, onAgain, onMenu }: { snap: Snapshot; onAgain: () => void; onMenu: () => void }) {
+function GameOver({ snap, onAgain, onMenu, onClose }: { snap: Snapshot; onAgain: () => void; onMenu: () => void; onClose: () => void }) {
   const humans = snap.players.filter((p) => p.isHuman);
   const winner = snap.players.find((p) => p.id === snap.winnerId);
   const solo = humans.length === 1 ? humans[0] : null;
@@ -144,6 +162,7 @@ function GameOver({ snap, onAgain, onMenu }: { snap: Snapshot; onAgain: () => vo
         </ol>
         <div className="modal-foot">
           <button className="btn ghost" onClick={onMenu}>Menu</button>
+          <button className="btn ghost" onClick={onClose}>See the table</button>
           <button className="btn primary" onClick={onAgain}>Play again</button>
         </div>
       </div>

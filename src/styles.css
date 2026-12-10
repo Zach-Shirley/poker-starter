@@ -488,7 +488,6 @@ h1 { font-weight: 700; }
   .brand { font-size: 14px; }
   .icon-btn { padding: 6px 9px; font-size: 12px; }
   .play { padding: 6px 8px 10px; }
-  .table-wrap { margin: 34px 4px 40px; min-height: 470px; }
   .rail { padding: 8px; border-radius: 46% / 40%; }
   .felt { border-radius: 46% / 40%; gap: 8px; }
   .board { gap: 3px; }
@@ -524,7 +523,64 @@ h1 { font-weight: 700; }
   .side { height: 260px; }
   .setup-card { padding: 20px 16px; border-radius: 18px; }
   .setup h1 { font-size: 24px; }
-  .mode-pick { grid-template-columns: 1fr; }
   .seat-row { grid-template-columns: 22px 64px 1fr; gap: 6px; }
   .pass-name { font-size: 32px; }
 }
+
+/* The table keeps one size whether the action bar or the shorter status bar shows. */
+.controls { min-height: 122px; justify-content: flex-end; }
+/* Winnings sit under the plate, clear of the cards. */
+.win-amt { top: auto; bottom: -24px; white-space: nowrap; }
+.muck-tag { color: #fff; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+/* Seats on the right keep their own chips outside, away from their bets. */
+.seat.on-right .seat-stack { left: auto; right: -26px; transform: translateX(50%); animation: none; }
+.seat.on-right .dealer-btn { right: auto; left: -16px; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.topbar { padding-top: max(10px, env(safe-area-inset-top)); }
+@media (pointer: coarse) {
+  kbd { display: none; }
+  input[type='range'] { height: 32px; }
+  /* Smaller text makes iOS zoom in when a field is tapped. */
+  input[type='number'], input:not([type]), .form-grid input { font-size: 16px; }
+}
+/* Small screens: the table fills the first screen and the buttons stay in reach; the log is below. */
+@media (max-width: 860px) {
+  .game { height: auto; min-height: 100%; }
+  .main, .play { flex: none; }
+  .controls {
+    position: sticky; bottom: 0; z-index: 10; min-height: 172px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgba(11, 5, 7, 0.92) 24px);
+  }
+  .play { padding-bottom: 0; }
+  .ab-buttons { flex-wrap: nowrap; gap: 8px; }
+  .ab-buttons .btn-wrap { flex: 1; }
+  .ab-buttons .btn { white-space: nowrap; }
+  .minmax { display: none; }
+  .chip-btn { min-height: 34px; }
+  .setup { align-items: start; }
+  .setup-actions {
+    position: sticky; bottom: -16px; z-index: 2; margin: 18px -16px -20px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    background: rgba(24, 12, 16, 0.96); border-top: 1px solid var(--line); border-radius: 0 0 18px 18px;
+  }
+  .setup-actions .btn { flex: 1; }
+}
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; gap: 4px 10px; padding-bottom: 6px; }
+  .tb-info { display: flex; order: 3; width: 100%; gap: 14px; font-size: 12px; }
+  .table-wrap { flex: none; min-height: 0; margin: 30px 4px 36px; height: clamp(350px, calc(100dvh - 330px), 560px); }
+  .action-bar { gap: 8px; }
+  .win-amt { font-size: 14px; bottom: -20px; }
+  .pot-done { display: none; }
+  .winner-banner { z-index: 3; }
+  .setup-card .tag { margin-bottom: 14px; }
+  .mode-pick { grid-template-columns: 1fr 1fr; }
+  .mode { padding: 10px 12px; }
+  .mode span { font-size: 12px; }
+  .seat-row .seat-hint { display: none; }
+  .small-seg button { flex: 1; }
+  .modal-foot { flex-wrap: wrap; gap: 8px; }
+  .gameover .modal-foot .btn { padding: 11px 12px; }
+}
+/* The winner already shows the amount; on a phone the chips would cover cards. */
+@media (max-width: 600px) { .win-chips { display: none; } }
+@media (max-width: 600px) { .gameover .btn.primary { order: -1; width: 100%; } .gameover .btn { flex: 1; white-space: nowrap; } }

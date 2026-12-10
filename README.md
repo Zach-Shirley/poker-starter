@@ -4,7 +4,7 @@ A clean, playable No-Limit Texas Hold'em web app for 2 to 6 seats, against bots 
 
 **Play:** https://poker-starter.vercel.app
 
-**Status:** Finished as a starter (December 2026). Plain Hold'em is fully playable, installs as an app and plays offline. Three variants are being built from it next: Joker Hold'em, Communist Poker and Split or Steal. Desktop browser is the target; phones work but aren't polished.
+**Status:** Finished as a starter (December 2026). Plain Hold'em is fully playable, installs as an app and plays offline. Three variants are being built from it next: Joker Hold'em, Communist Poker and Split or Steal. Desktop browser is the target; phones work too.
 
 ![The table mid-hand against five bots](docs/table.jpg)
 
@@ -70,7 +70,7 @@ npm run build      # dist/, or: $env:BASE_PATH='/play/poker-starter/'; npm run b
   - Engine: blinds and turn order (6-handed and heads-up), minimum raises and the re-open rule, short all-ins, side pots with several all-ins, uncalled bets, split pots and odd chips, showdown order, and 10,000 random hands checking every invariant.
   - Deck: permutations and a chi-square uniformity check of the shuffle.
   - Bots: 1,500 bot-vs-bot hands with legal moves only, plus equity reference values.
-  - Variant hooks: a 53-card joker deck, five of a kind beating a royal flush, a board joker playing differently for each player, the chip-leader tax (whole pot, side pot only, carry into the next hand), all four split-or-steal outcomes including a stack shorter than the pot, a hook that breaks chip conservation being rejected, and 600 bot hands with every hook on at once.
+  - Variant hooks: a 53-card joker deck, five of a kind beating a royal flush, a board joker playing differently for each player, the chip-leader tax (whole pot, side pot only, carry into the next hand), all four split-or-steal outcomes including a stack shorter than the pot, a hook that breaks chip conservation being rejected, and 250 bot hands with every hook on at once.
   - Host: a full vs-bots game to the end with chips conserved, hot-seat play never showing a human someone else's cards, and a decision phase run by bots and a human.
 - **Browser play-test** (a Sonnet agent driving the live site in headless Chromium, 2026-12-03): 45 full hands against 5 bots over 3 games with the table total checked after every hand; an all-in that made a main pot (2,398) and a side pot (86), with the arithmetic checked against the hand log; hot-seat pass screens hiding every hand (18 over 2 hands); offline reload after the service worker installed. No console errors.
 - **Checked by hand:** the Arcade-style build under `/play/poker-starter/` (asset paths, manifest and worker scope).
@@ -81,7 +81,7 @@ npm run build      # dist/, or: $env:BASE_PATH='/play/poker-starter/'; npm run b
 - No online multiplayer. Hot-seat only; the engine's per-player views are ready for a server.
 - Bots are heuristic (preflop formula plus equity against random hands), not solver-based. They don't read opponents' ranges.
 - No antes in the setup screen (the engine supports them), no rebuys, no choice timer for decision phases.
-- Desktop first: the layout works on a phone but is cramped.
+- Desktop first. The phone layout was checked in an emulated browser only.
 
 ## Story
 

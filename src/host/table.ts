@@ -147,8 +147,12 @@ export class LocalTable {
     return blindsFor(this.level(), this.settings.smallBlind, this.settings.bigBlind);
   }
 
+  /** Scales a pause by the speed setting. Once every human has folded, the bots play on quickly. */
   private delay(ms: number) {
-    return ms * this.prefs.speed;
+    const s = this.hand;
+    const watching = !!s && this.status === 'playing' && s.phase !== 'complete'
+      && !s.players.some((p) => !p.folded && this.players.find((t) => t.id === p.id)?.isHuman);
+    return ms * this.prefs.speed * (watching ? 0.35 : 1);
   }
 
   private clearTimer() {
