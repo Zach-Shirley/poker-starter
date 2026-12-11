@@ -342,7 +342,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
   .side { width: 280px; }
   .table-wrap { margin: 30px 50px 50px; }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   body { overflow: auto; }
   .main { flex-direction: column; }
   .side { width: auto; border-left: none; border-top: 1px solid var(--line); height: 320px; }
@@ -475,7 +475,7 @@ h1 { font-weight: 700; }
 .ladder span { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .rules-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #e0cfd2; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   .form-grid { grid-template-columns: 1fr; }
   .seat-row { grid-template-columns: 22px 70px 1fr; }
   .seat-row .seg, .seat-row .seat-hint { grid-column: 2 / -1; }
@@ -483,7 +483,7 @@ h1 { font-weight: 700; }
 }
 
 /* Phones: compact seats and cards so six seats, the board and the controls fit. */
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
   .topbar { padding: 8px 10px; }
   .brand { font-size: 14px; }
   .icon-btn { padding: 6px 9px; font-size: 12px; }
@@ -544,7 +544,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   input[type='number'], input:not([type]), .form-grid input { font-size: 16px; }
 }
 /* Small screens: the table fills the first screen and the buttons stay in reach; the log is below. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   .game { height: auto; min-height: 100%; }
   .main, .play { flex: none; }
   .controls {
@@ -582,5 +582,36 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .gameover .modal-foot .btn { padding: 11px 12px; }
 }
 /* The winner already shows the amount; on a phone the chips would cover cards. */
-@media (max-width: 600px) { .win-chips { display: none; } }
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) { .win-chips { display: none; } }
 @media (max-width: 600px) { .gameover .btn.primary { order: -1; width: 100%; } .gameover .btn { flex: 1; white-space: nowrap; } }
+/* Phones on their side: the table on the left, the buttons on the right, all on one screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); min-height: 44px; }
+  .tb-info { display: flex; flex-wrap: nowrap; font-size: 12px; }
+  .play {
+    display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 8px;
+    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+  .table-wrap { min-height: 0; height: calc(100dvh - 104px); margin: 26px 44px 34px; }
+  .rail, .felt { border-radius: 50%; }
+  .controls { position: static; min-height: 0; height: calc(100dvh - 44px); justify-content: center; background: none; }
+  .action-bar { gap: 8px; }
+  .ab-buttons { flex-wrap: wrap; }
+  .ab-buttons .btn { font-size: 13px; padding: 9px 6px; }
+  .status-bar { flex-wrap: wrap; }
+  .pot-done { display: none; }
+  .decision-panel { max-height: 100%; overflow: auto; }
+  .dp-title { font-size: 16px; }
+  .dp-prompt { margin: 4px 0 8px; font-size: 12px; }
+  .dp-opt { padding: 8px; font-size: 15px; }
+  .mode-pick { grid-template-columns: 1fr 1fr; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .table-wrap { margin-bottom: 38px; height: calc(100dvh - 108px); }
+  .felt { padding-bottom: 24px; gap: 5px; }
+  .pot-chips { display: none; }
+  .winner-banner { max-width: 60%; }
+  .wb-row { padding: 4px 10px; text-align: center; }
+  .status-bar .btn { flex: 1; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .status-bar > span:first-child { flex: 1 0 100%; } .status-bar .btn { white-space: nowrap; } }

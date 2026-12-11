@@ -22,7 +22,7 @@ export function App() {
     }
     const t = new LocalTable(s, { resume });
     setTable(t);
-    setTimeout(() => t.nextHand(), 300);
+    setTimeout(() => t.begin(), 300);
   };
 
   useEffect(() => () => table?.destroy(), [table]);
@@ -109,20 +109,20 @@ function StatusBar({ snap, onNext, onHold, onResults }: { snap: Snapshot; onNext
     return () => clearInterval(t);
   }, [snap.autoDealAt]);
   useEffect(() => {
-    if (snap.status !== 'hand-over') return;
+    if (snap.status !== 'hand-over' || !snap.view) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || document.querySelector('.modal-back')) return;
       if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'n') { e.preventDefault(); onNext(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [snap.status, onNext]);
+  }, [snap.status, !snap.view, onNext]);
 
   const view = snap.view;
   const name = (id: string | null) => snap.players.find((p) => p.id === id)?.name ?? '';
   let text: string;
   if (snap.status === 'game-over') text = 'Game over.';
-  else if (snap.status === 'hand-over') text = 'Hand over.';
+  else if (snap.status === 'hand-over' && view) text = 'Hand over.';
   else if (snap.thinkingId) text = `${name(snap.thinkingId)} is thinking…`;
   else if (view?.runout) text = 'All-in. Running out the board…';
   else if (view?.toActId) text = `Waiting for ${name(view.toActId)}…`;
@@ -130,10 +130,10 @@ function StatusBar({ snap, onNext, onHold, onResults }: { snap: Snapshot; onNext
   const secs = snap.autoDealAt ? Math.max(0, Math.ceil((snap.autoDealAt - Date.now()) / 1000)) : null;
 
   return (
-    <div className={`status-bar ${snap.status === 'hand-over' ? 'win' : ''}`}>
+    <div className={`status-bar ${snap.status === 'hand-over' && view ? 'win' : ''}`}>
       <span>{text}</span>
       {snap.status === 'game-over' && <button className="btn primary" onClick={onResults}>See results</button>}
-      {snap.status === 'hand-over' && (
+      {snap.status === 'hand-over' && view && (
         <>
           {secs !== null && <button className="icon-btn" onClick={onHold}>Hold ({secs}s)</button>}
           <button className="btn primary" onClick={onNext}>Next hand <kbd>N</kbd></button>

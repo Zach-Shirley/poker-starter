@@ -75,6 +75,39 @@ describe('LocalTable host', () => {
     t.destroy();
   });
 
+  it('resumes the hand in progress after a reload, with the same cards, bets and choices', () => {
+    vi.useFakeTimers();
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
+    const v: Variant = { ...holdem, rules: exampleSplitStealRules };
+    const cfg = settings(['human', 'bot', 'bot']);
+    let t = new LocalTable(cfg, { variant: v, prefs: PREFS });
+    t.begin();
+    let reloads = 0;
+    // Reload at every human turn and choice, through several hands.
+    for (let guard = 0; guard < 4000 && reloads < 25; guard++) {
+      const s = t.getSnapshot();
+      if (s.status === 'game-over') break;
+      if (s.status === 'hand-over') { t.nextHand(); continue; }
+      if (s.view?.legal || s.view?.decision?.mustChoose) {
+        t.destroy();
+        t = new LocalTable(cfg, { variant: v, prefs: PREFS, resume: true });
+        reloads++;
+        const r = t.getSnapshot();
+        expect(r.view).toEqual(s.view);
+        expect(r.players).toEqual(s.players);
+        t.begin();
+        if (s.view.legal) t.act(s.view.legal.canCheck ? { type: 'check' } : { type: 'call' });
+        else t.choose(s.view.decision!.options[0].id);
+        continue;
+      }
+      vi.advanceTimersByTime(50);
+    }
+    expect(reloads).toBeGreaterThan(5);
+    t.destroy();
+    vi.unstubAllGlobals();
+  });
+
   it('runs a variant decision phase with bots and a human, carrying chips between hands', () => {
     vi.useFakeTimers();
     const v: Variant = { ...holdem, rules: exampleSplitStealRules, bots: { choose: () => 'steal' } };

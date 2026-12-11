@@ -55,6 +55,8 @@ interface SavedSession {
   buttonSeat: number;
   handNumber: number;
   carry: number;
+  /** The hand in progress (without the variant's rules, which are functions), so a refresh picks it up again. */
+  hand?: Omit<HandState, 'rules'> | null;
 }
 
 export function savedSession(): SavedSession | null {
@@ -76,6 +78,7 @@ export class LocalTable {
   /** Hot-seat: the human currently looking at the screen. */
   private revealedTo: string | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private destroyed = false;
   private autoDealAt: number | null = null;
   private listeners = new Set<(s: Snapshot) => void>();
   private snapshot!: Snapshot;
@@ -91,6 +94,14 @@ export class LocalTable {
       this.buttonSeat = saved.buttonSeat;
       this.handNumber = saved.handNumber;
       this.carry = saved.carry;
+      const h = saved.hand;
+      if (h && Array.isArray(h.deck) && h.players?.every((p) => this.players.some((t) => t.id === p.id))) {
+        this.hand = { ...h, rules: this.variant.rules };
+        this.status = 'playing';
+      } else if (h) {
+        // Unreadable hand: deal a fresh one, but never lose the carried pot.
+        this.carry += h.carryIn ?? 0;
+      }
     } else {
       this.seatPlayers();
     }
@@ -124,6 +135,7 @@ export class LocalTable {
   getSnapshot = () => this.snapshot;
 
   destroy() {
+    this.destroyed = true;
     this.clearTimer();
     this.listeners.clear();
   }
@@ -214,9 +226,16 @@ export class LocalTable {
     this.publish();
   }
 
+  /** Start playing: pick up a saved hand where it stopped, or deal a new one. */
+  begin() {
+    if (this.destroyed) return;
+    if (this.status === 'playing') this.schedule(this.delay(650));
+    else this.nextHand();
+  }
+
   /** Deal the next hand. */
   nextHand() {
-    if (this.status !== 'hand-over') return;
+    if (this.status !== 'hand-over' || this.destroyed) return;
     this.clearTimer();
     this.autoDealAt = null;
     const active = this.players.filter((p) => !p.busted && p.stack > 0);
@@ -268,7 +287,9 @@ export class LocalTable {
     this.schedule(this.delay(350));
   }
 
+  /** Queue the next step. Called after every change to the hand, so it also saves. */
   private schedule(ms: number) {
+    if (this.thinkingId === null) this.saveSession();
     this.clearTimer();
     this.timer = setTimeout(() => this.step(), ms);
   }
@@ -386,6 +407,10 @@ export class LocalTable {
     const data: SavedSession = {
       settings: this.settings, players: this.players, buttonSeat: this.buttonSeat, handNumber: this.handNumber, carry: this.carry,
     };
+    if (this.hand && this.status === 'playing') {
+      const { rules: _rules, ...hand } = this.hand;
+      data.hand = hand;
+    }
     saveJSON('session', data);
   }
 

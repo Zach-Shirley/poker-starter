@@ -16,7 +16,7 @@ A clean, playable No-Limit Texas Hold'em web app for 2 to 6 seats, against bots 
 - **Vs bots or hot-seat.** With two or more humans, the table hides every hand between turns and shows a "pass the device" screen, so each player sees only their own cards.
 - **Blinds that go up** every 10 hands (optional), so games finish. Last player with chips wins.
 - **Showdowns highlight the winning five cards** and name the hand. A hand log and a Rules tab sit beside the table.
-- **Installable and offline.** A generated service worker precaches the whole build; fonts are bundled. Your game resumes where you left it.
+- **Installable and offline.** A generated service worker precaches the whole build; fonts are bundled. Your game resumes where you left it, even in the middle of a hand.
 - Chip stacks for every player and bet, synthesized sound effects, speed settings and a four-color deck option.
 
 ## Controls
@@ -65,7 +65,7 @@ npm run build      # dist/, or: $env:BASE_PATH='/play/poker-starter/'; npm run b
 
 ## Verification
 
-- **89 automated tests** (`npm test`):
+- **90 automated tests** (`npm test`):
   - Hand evaluator: every category, kickers, wheel straights, best-five selection, and a check against brute force over random hands.
   - Engine: blinds and turn order (6-handed and heads-up), minimum raises and the re-open rule, short all-ins, side pots with several all-ins, uncalled bets, split pots and odd chips, showdown order, and 10,000 random hands checking every invariant.
   - Deck: permutations and a chi-square uniformity check of the shuffle.
@@ -81,7 +81,7 @@ npm run build      # dist/, or: $env:BASE_PATH='/play/poker-starter/'; npm run b
 - No online multiplayer. Hot-seat only; the engine's per-player views are ready for a server.
 - Bots are heuristic (preflop formula plus equity against random hands), not solver-based. They don't read opponents' ranges.
 - No antes in the setup screen (the engine supports them), no rebuys, no choice timer for decision phases.
-- Desktop first. The phone layout was checked in an emulated browser only.
+- Desktop first. The phone layouts (upright and sideways) were checked in an emulated browser only.
 
 ## Story
 

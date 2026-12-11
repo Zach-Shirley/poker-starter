@@ -111,9 +111,9 @@ export function Setup({ initial, onStart, onResume }: {
         </div>
 
         <div className="setup-actions">
-          {canResume && <button className="btn ghost" onClick={onResume}>Resume last game</button>}
-          <button className="btn primary big" disabled={!valid || s.seats.length < 2 || humans === 0} onClick={() => onStart(s)}>
-            Deal me in
+          {canResume && <button className="btn primary big" onClick={onResume}>Resume last game</button>}
+          <button className={canResume ? 'btn ghost' : 'btn primary big'} disabled={!valid || s.seats.length < 2 || humans === 0} onClick={() => onStart(s)}>
+            {canResume ? 'New game' : 'Deal me in'}
           </button>
         </div>
         {humans === 0 && <p className="warn">Make at least one seat human.</p>}
